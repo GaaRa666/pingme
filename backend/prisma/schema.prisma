@@ -1,0 +1,42 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  tgId      String   @unique
+  firstName String?
+  lastName  String?
+  username  String?
+  createdAt DateTime @default(now())
+  reminders Reminder[]
+  channels  Channel[]
+}
+
+model Channel {
+  id        String   @id @default(cuid())
+  type      String
+  chatId    String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Reminder {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  text       String
+  dueAt      DateTime
+  timezone   String?
+  repeatCron String?
+  enabled    Boolean  @default(true)
+  sentAt     DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
